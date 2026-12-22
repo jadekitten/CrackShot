@@ -512,7 +512,8 @@ namespace CrackShot
 
         void MakeTray()
         {
-            if (App.ScreenshotPath != null) return;
+            // No tray icon in test or screenshot mode: a test run must never leave an icon behind.
+            if (App.ScreenshotPath != null || App.TestMode) return;
             var menu = new System.Windows.Forms.ContextMenuStrip();
             _trayToggle = new System.Windows.Forms.ToolStripMenuItem("CrackShot on", null, (_, __) => ToggleOn());
             menu.Items.Add(_trayToggle);
@@ -572,8 +573,20 @@ namespace CrackShot
             _watcher.Dispose();
             _reader?.Dispose();
             if (_src != null) Native.UnregisterHotKey(_src.Handle, HotkeyId);
-            if (_tray != null) { _tray.Visible = false; _tray.Dispose(); }
+            RemoveTray();
             if (!App.TestMode) Save();
+        }
+
+        /// <summary>
+        /// Takes the icon out of the tray. Windows leaves an icon behind (until the mouse passes over it) if the app
+        /// that made it ends without doing this, so it's also called when Windows signs out or shuts down, and on a crash.
+        /// </summary>
+        public void RemoveTray()
+        {
+            var t = _tray;
+            _tray = null;
+            if (t == null) return;
+            try { t.Visible = false; t.Dispose(); } catch { }
         }
 
         void Quit_Click(object sender, RoutedEventArgs e) => App.Quit();

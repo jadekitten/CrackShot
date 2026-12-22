@@ -105,7 +105,17 @@ namespace CrackShot
                                 "CrackShot", MessageBoxButton.OK, MessageBoxImage.Warning);
                 ex.Handled = true;
             };
-            AppDomain.CurrentDomain.UnhandledException += (_, __) => (MainWindow as MainWindow)?.ReleaseKeys();
+            AppDomain.CurrentDomain.UnhandledException += (_, __) =>
+            {
+                (MainWindow as MainWindow)?.ReleaseKeys();
+                (MainWindow as MainWindow)?.RemoveTray();
+            };
+            // Signing out or shutting down: take the tray icon away, so none is left behind.
+            SessionEnding += (_, __) => (MainWindow as MainWindow)?.RemoveTray();
+            AppDomain.CurrentDomain.ProcessExit += (_, __) =>
+            {
+                try { if (!Dispatcher.HasShutdownStarted) Dispatcher.Invoke(() => (MainWindow as MainWindow)?.RemoveTray()); } catch { }
+            };
 
             var w = new MainWindow();
             MainWindow = w;
@@ -137,6 +147,7 @@ namespace CrackShot
 
         protected override void OnExit(ExitEventArgs e)
         {
+            (MainWindow as MainWindow)?.RemoveTray();
             if (Settings != null && !TestMode) Store.Save(Settings);
             _showWait?.Unregister(null);
             _showEvent?.Dispose();

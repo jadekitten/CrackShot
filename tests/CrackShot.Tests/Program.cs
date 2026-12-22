@@ -358,7 +358,10 @@ static class Program
         }
         finally
         {
-            try { if (!p.HasExited) { p.Kill(); p.WaitForExit(3000); } } catch { }   // only the CrackShot this test started
+            // Close it the normal way (as its close button does); force it only if it doesn't close.
+            bool closed = false;
+            try { if (!p.HasExited) { p.CloseMainWindow(); closed = p.WaitForExit(5000); if (!closed) { p.Kill(); p.WaitForExit(3000); } } } catch { }
+            Check(closed, "the window closes the normal way, so nothing is left behind (no stray tray icon)");   // only the CrackShot this test started
         }
     }
 
