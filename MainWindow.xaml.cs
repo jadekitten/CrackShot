@@ -86,7 +86,7 @@ namespace CrackShot
             _aim.PreciseChanged += on => Dispatcher.BeginInvoke(new Action(() =>
             {
                 ShowPrecise();
-                if (S.Sounds && !S.HoldToAim) Chime.Play(on);   // tap mode: a chime says which way it switched
+                if (S.Sounds && !App.TestMode && !S.HoldToAim) Chime.Play(on);   // tap mode: a chime says which way it switched
             }));
             _logic.AutoEnabled = S.AutoSwitch;
 
@@ -194,7 +194,7 @@ namespace CrackShot
             {
                 _on = on;
                 if (_started) ShowPrecise();
-                if (_started && S.Sounds && App.ScreenshotPath == null) Chime.Play(on);
+                if (_started && S.Sounds && !App.TestMode && App.ScreenshotPath == null) Chime.Play(on);
             }
 
             _showing = true;

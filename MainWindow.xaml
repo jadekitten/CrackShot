@@ -166,10 +166,10 @@
                             </Grid>
                         </Border>
                         <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                            <Button Style="{StaticResource PrimaryButton}" Click="AddRunning_Click" ToolTip="Pick from the apps that have a window open right now">
+                            <Button AutomationProperties.Name="Add a running app" Style="{StaticResource PrimaryButton}" Click="AddRunning_Click" ToolTip="Pick from the apps that have a window open right now">
                                 <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE710;" FontFamily="{StaticResource Icons}" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="Add a running app"/></StackPanel>
                             </Button>
-                            <Button Style="{StaticResource GhostButton}" Click="Browse_Click" Margin="10,0,0,0" ToolTip="Choose a program file (.exe)">
+                            <Button AutomationProperties.Name="Choose a program file…" Style="{StaticResource GhostButton}" Click="Browse_Click" Margin="10,0,0,0" ToolTip="Choose a program file (.exe)">
                                 <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8E5;" FontFamily="{StaticResource Icons}" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="Choose a program file…"/></StackPanel>
                             </Button>
                         </StackPanel>
@@ -227,7 +227,7 @@
             <DockPanel>
                 <Image x:Name="AbleWareLogo" Height="26" VerticalAlignment="Center" Margin="0,0,12,0" ToolTip="Able-Ware: free accessibility apps"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button x:Name="HelpButton" Style="{StaticResource GhostButton}" Click="Help_Click" Margin="0,0,6,0" ToolTip="How to use CrackShot (F1 opens help about whatever you're on)">
+                    <Button x:Name="HelpButton" AutomationProperties.Name="Help" Style="{StaticResource GhostButton}" Click="Help_Click" Margin="0,0,6,0" ToolTip="How to use CrackShot (F1 opens help about whatever you're on)">
                         <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE897;" FontFamily="{StaticResource Icons}" Margin="0,0,6,0" VerticalAlignment="Center"/><TextBlock Text="Help"/></StackPanel>
                     </Button>
                     <Button Style="{StaticResource GhostButton}" Content="able-ware.com" Click="Website_Click" ToolTip="Opens able-ware.com: more free accessibility apps" Margin="0,0,6,0"/>

@@ -308,9 +308,9 @@ static class Program
         var psi = new ProcessStartInfo(exe, "--test") { UseShellExecute = false };
         psi.Environment["CRACKSHOT_SETTINGS_DIR"] = dir;
         using var p = Process.Start(psi);
+        AutomationElement win = null;
         try
         {
-            AutomationElement win = null;
             for (int i = 0; i < 60 && win == null; i++)
             {
                 Thread.Sleep(250);
@@ -322,6 +322,8 @@ static class Program
             if (win == null) return;
 
             AutomationElement ByName(string name) => win.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, name));
+            foreach (var name in new[] { "Help", "Add a running app", "Choose a program file…" })
+                Check(win.FindFirst(TreeScope.Descendants, new AndCondition(new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button), new PropertyCondition(AutomationElement.NameProperty, name))) != null, $"the \"{name}\" button has a name for screen readers");
             void Toggle(string name) { ((TogglePattern)ByName(name).GetCurrentPattern(TogglePattern.Pattern)).Toggle(); Thread.Sleep(350); }
 
             var big = ByName("CrackShot on");
@@ -360,7 +362,7 @@ static class Program
         {
             // Close it the normal way (as its close button does); force it only if it doesn't close.
             bool closed = false;
-            try { if (!p.HasExited) { p.CloseMainWindow(); closed = p.WaitForExit(5000); if (!closed) { p.Kill(); p.WaitForExit(3000); } } } catch { }
+            try { if (!p.HasExited) { ((WindowPattern)win.GetCurrentPattern(WindowPattern.Pattern)).Close(); closed = p.WaitForExit(5000); if (!closed) { p.Kill(); p.WaitForExit(3000); } } } catch { }
             Check(closed, "the window closes the normal way, so nothing is left behind (no stray tray icon)");   // only the CrackShot this test started
         }
     }
@@ -379,6 +381,8 @@ static class Program
             return false;
         }
         var mine = controls.Cast<AutomationElement>().Where(c => !WindowsOwn(c)).ToList();
+        var nameless = mine.Where(c => !c.Current.Name.Any(char.IsLetterOrDigit)).Select(c => $"{c.Current.AutomationId} ({c.Current.HelpText})").ToList();
+        Check(nameless.Count == 0, $"every one of {mine.Count} buttons and switches has a name for screen readers" + (nameless.Count > 0 ? ": missing on " + string.Join(", ", nameless) : ""));
         var missing = mine
             .Where(c => string.IsNullOrWhiteSpace(c.Current.HelpText))
             .Select(c => string.IsNullOrEmpty(c.Current.Name) ? c.Current.AutomationId : c.Current.Name).ToList();
@@ -433,6 +437,10 @@ static class Program
         var used = System.Text.RegularExpressions.Regex.Matches(xaml, "Help.Topic=\"([a-z]+)\"").Select(m => m.Groups[1].Value).Distinct().ToList();
         var unknown = used.Where(u => !ids.Contains(u)).ToList();
         Check(used.Count >= 6 && unknown.Count == 0, $"every part of the window points at a real help topic ({used.Count} used)" + (unknown.Count > 0 ? ": unknown " + string.Join(", ", unknown) : ""));
+        // Buttons whose content is an icon (or an icon and text) need a name of their own. This reads the file, so it covers hidden ones too.
+        var unnamed = System.Text.RegularExpressions.Regex.Matches(xaml, "<(Button|ToggleButton|CheckBox)\\s(?:[^>\"]|\"[^\"]*\")*>").Select(m => m.Value)
+            .Where(b => !b.Contains("AutomationProperties.Name=\"") && !System.Text.RegularExpressions.Regex.IsMatch(b, "\\sContent=\"[^\"&{]*[A-Za-z]{2}")).ToList();
+        Check(unnamed.Count == 0, "every button and switch in MainWindow.xaml has a name for screen readers" + (unnamed.Count > 0 ? ": " + unnamed[0] : ""));
         string md = Help.ToMarkdown(HelpContent.App, HelpContent.Intro, HelpContent.Topics);
         Check(HelpContent.Topics.All(t => md.Contains("## " + t.Title)), "the written guide has every topic");
         string doc = Path.Combine(root, "docs", "HELP.md");
