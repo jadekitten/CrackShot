@@ -1,0 +1,243 @@
+<!--
+  CrackShot - steadier, slower aiming: slows the mouse while you aim, and smooths out shaky movement.
+  Copyright (C) 2026 Sara Drew (jadekitten)
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<Window x:Class="CrackShot.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:CrackShot"
+        Title="CrackShot" Width="760" Height="900" MinWidth="620" MinHeight="560"
+        Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13.5"
+        WindowStartupLocation="CenterScreen" UseLayoutRounding="True"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ======== Header ======== -->
+        <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1" Padding="18,12">
+            <DockPanel>
+                <Image x:Name="HeaderIcon" Width="34" Height="34" VerticalAlignment="Center"/>
+                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="CrackShot" FontSize="18" FontWeight="SemiBold"/>
+                    <TextBlock Text="Steadier, slower aiming: slows the mouse while you aim, and smooths out shaky movement." Style="{StaticResource Muted}" TextWrapping="Wrap"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="24,18,24,24">
+
+                <!-- ======== The big switch ======== -->
+                <ToggleButton x:Name="BigSwitch" local:Help.Topic="switch" ToolTip="Switch CrackShot on or off everywhere. Shortcut: your on/off hotkey, from any app." Style="{StaticResource BigSwitch}" Checked="BigSwitch_Changed" Unchecked="BigSwitch_Changed"
+                              AutomationProperties.Name="CrackShot on">
+                    <DockPanel>
+                        <Image x:Name="BigIcon" DockPanel.Dock="Left" Width="56" Height="56" Margin="0,0,18,0" VerticalAlignment="Center"/>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Name="BigTitle" Text="CrackShot is off" FontSize="22" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="BigHint" Style="{StaticResource Muted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DockPanel>
+                </ToggleButton>
+                <Border x:Name="StatusPill" local:Help.Topic="switch" ToolTip="What CrackShot is doing right now, and why" Margin="0,10,0,0" CornerRadius="10" Padding="14,10" Background="{DynamicResource Surface2}">
+                    <StackPanel>
+                        <TextBlock x:Name="StatusText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                        <TextBlock x:Name="PreciseText" Margin="0,4,0,0" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="PreciseText"/>
+                    </StackPanel>
+                </Border>
+                <Border x:Name="AdminPill" local:Help.Topic="admin" Margin="0,8,0,0" CornerRadius="10" Padding="14,10" Background="{DynamicResource WarningSoft}" Visibility="Collapsed">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource BtnBase}" Content="Restart as administrator" Click="Admin_Click" ToolTip="Closes CrackShot and starts it again as administrator, so it can work in this game. Windows asks first." Margin="12,0,0,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="AdminText" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+                    </DockPanel>
+                </Border>
+
+                <!-- ======== Precise aim ======== -->
+                <Border Style="{StaticResource Card}" local:Help.Topic="precise" Margin="0,18,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Precise aim" FontSize="15" FontWeight="SemiBold"/>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,2,0,0" TextWrapping="Wrap"
+                                   Text="While you aim, the mouse moves slower, so small corrections are easier. Your aim button still works in the game as normal."/>
+                        <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="130"/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="Aim button" VerticalAlignment="Center" Style="{StaticResource Muted}"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <Button x:Name="TriggerButton" Style="{StaticResource BtnBase}" Click="Trigger_Click" MinWidth="200"
+                                        AutomationProperties.Name="Aim button"
+                                        ToolTip="Click, then press a key or click the mouse button you aim with (right, middle or a side button). Esc cancels."/>
+                                <TextBlock x:Name="TriggerNote" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="12,0,0,0" MaxWidth="320" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <TextBlock Grid.Row="1" Text="How" VerticalAlignment="Center" Style="{StaticResource Muted}" Margin="0,14,0,0"/>
+                            <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource SegmentHost}" HorizontalAlignment="Left" Margin="0,14,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <ToggleButton x:Name="ModeHold" Style="{StaticResource Segment}" Content="Hold to aim" Checked="Mode_Checked" Unchecked="Segment_Unchecked" Tag="hold"
+                                                  AutomationProperties.Name="Hold the aim button for precise aim" ToolTip="Precise aim while you hold the button, like aiming in most games"/>
+                                    <ToggleButton x:Name="ModeTap" Style="{StaticResource Segment}" Content="Tap to switch" Checked="Mode_Checked" Unchecked="Segment_Unchecked" Tag="tap"
+                                                  AutomationProperties.Name="Tap the aim button to switch precise aim on and off" ToolTip="Tap once for precise aim, tap again to go back to normal speed"/>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Grid.Row="2" Text="Speed while aiming" VerticalAlignment="Center" Style="{StaticResource Muted}" Margin="0,14,0,0" TextWrapping="Wrap"/>
+                            <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource SegmentHost}" HorizontalAlignment="Left" Margin="0,14,0,0">
+                                <StackPanel x:Name="SpeedPanel" Orientation="Horizontal"/>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- ======== Smoothing ======== -->
+                <Border Style="{StaticResource Card}" local:Help.Topic="smooth" Margin="0,14,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Smoothing" FontSize="15" FontWeight="SemiBold"/>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,2,0,8" TextWrapping="Wrap"
+                                   Text="Evens out shaky movement: the pointer follows your hand a moment behind, so tremor jitter is averaged away. Nothing is lost: it catches up when you stop. Stronger smoothing feels steadier, but a little slower to react."/>
+                        <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left">
+                            <StackPanel x:Name="SmoothPanel" Orientation="Horizontal"/>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- ======== Try it ======== -->
+                <Border Style="{StaticResource Card}" local:Help.Topic="try" Margin="0,14,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Try it here" FontSize="15" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="TryHelp" Style="{StaticResource Muted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                        <Border x:Name="TryPad" ToolTip="Move the pointer here, and hold your aim button while you move" Margin="0,12,0,0" Height="150" CornerRadius="10" Background="{DynamicResource Surface2}" BorderBrush="{DynamicResource Border}" BorderThickness="1"
+                                ContextMenuService.IsEnabled="False">
+                            <Grid>
+                                <Canvas x:Name="TryDots" IsHitTestVisible="False"/>
+                                <TextBlock x:Name="TryState" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="15" Foreground="{DynamicResource SubText}" IsHitTestVisible="False"/>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- ======== Your apps ======== -->
+                <Border Style="{StaticResource Card}" local:Help.Topic="games" Margin="0,14,0,0">
+                    <StackPanel>
+                        <DockPanel>
+                            <CheckBox x:Name="AutoSwitch" ToolTip="On: CrackShot switches on by itself while one of these games is in front. Off: only when you switch it on yourself." DockPanel.Dock="Right" Style="{StaticResource Switch}" Checked="AutoSwitch_Changed" Unchecked="AutoSwitch_Changed"
+                                      AutomationProperties.Name="Switch CrackShot on by itself in these games" VerticalAlignment="Top"/>
+                            <StackPanel>
+                                <TextBlock Text="Your games" FontSize="15" FontWeight="SemiBold"/>
+                                <TextBlock Style="{StaticResource Muted}" Margin="0,2,12,0" TextWrapping="Wrap"
+                                           Text="While one of these is in front, CrackShot switches on by itself. When you switch to something else, the mouse goes back to normal."/>
+                            </StackPanel>
+                        </DockPanel>
+                        <Border Margin="0,12,0,0" BorderBrush="{DynamicResource Border}" BorderThickness="1" CornerRadius="8" Background="{DynamicResource Surface2}" MinHeight="64">
+                            <Grid>
+                                <ListBox x:Name="AppList" Style="{StaticResource PlainList}" Margin="4" AutomationProperties.Name="Your games" MaxHeight="260">
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource SideItem}">
+                                            <Setter Property="AutomationProperties.Name" Value="{Binding DisplayName}"/>
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel Margin="2,1">
+                                                <Button DockPanel.Dock="Right" Style="{StaticResource DangerIconButton}" Content="&#xE74D;" Click="RemoveApp_Click"
+                                                        ToolTip="Remove from the list" AutomationProperties.Name="{Binding DisplayName, StringFormat=Remove {0}}"/>
+                                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding Enabled}" Margin="0,0,8,0"
+                                                          Checked="AppEnabled_Changed" Unchecked="AppEnabled_Changed" ToolTip="Off: keep this game in the list, but don't switch CrackShot on for it"
+                                                          AutomationProperties.Name="{Binding DisplayName, StringFormat=CrackShot on by itself in {0}}"/>
+                                                <Image Source="{Binding Icon}" Width="22" Height="22" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="{Binding ExeName}" Style="{StaticResource Muted}" FontSize="11.5"/>
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <TextBlock x:Name="NoApps" Style="{StaticResource Muted}" Margin="14,0" VerticalAlignment="Center" HorizontalAlignment="Center" TextAlignment="Center"
+                                           Text="No games yet. Add your game below."/>
+                            </Grid>
+                        </Border>
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                            <Button Style="{StaticResource PrimaryButton}" Click="AddRunning_Click" ToolTip="Pick from the apps that have a window open right now">
+                                <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE710;" FontFamily="{StaticResource Icons}" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="Add a running app"/></StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource GhostButton}" Click="Browse_Click" Margin="10,0,0,0" ToolTip="Choose a program file (.exe)">
+                                <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8E5;" FontFamily="{StaticResource Icons}" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="Choose a program file…"/></StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- ======== Hotkey, sound, start-up ======== -->
+                <Border Style="{StaticResource Card}" local:Help.Topic="startup" Margin="0,14,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Hotkey, sound and start-up" FontSize="15" FontWeight="SemiBold"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                            <TextBlock Text="On/off hotkey" VerticalAlignment="Center" Style="{StaticResource Muted}" Width="110"/>
+                            <Button x:Name="HotkeyButton" Style="{StaticResource BtnBase}" Click="Hotkey_Click" MinWidth="150"
+                                    AutomationProperties.Name="On and off hotkey"
+                                    ToolTip="Click, then press the keys you want (for example Ctrl+Alt+C, or F8). Esc cancels."/>
+                            <TextBlock x:Name="HotkeyNote" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="12,0,0,0" MaxWidth="330" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                            <CheckBox x:Name="SoundSwitch" ToolTip="Chimes when CrackShot switches on or off (and, in Tap to switch mode, when precise aim goes on or off)" Style="{StaticResource Switch}" Checked="Sound_Changed" Unchecked="Sound_Changed" AutomationProperties.Name="Sounds"/>
+                            <TextBlock Text="A rising chime when CrackShot switches on, a falling one when it switches off" VerticalAlignment="Center" Margin="10,0,0,0" TextWrapping="Wrap" MaxWidth="560"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <CheckBox x:Name="StartupSwitch" ToolTip="Start CrackShot quietly in the tray when you sign in to Windows" Style="{StaticResource Switch}" Checked="Startup_Changed" Unchecked="Startup_Changed" AutomationProperties.Name="Start with Windows"/>
+                            <TextBlock Text="Start with Windows (quietly, in the tray by the clock)" VerticalAlignment="Center" Margin="10,0,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <CheckBox x:Name="RememberSwitch" ToolTip="If you'd switched CrackShot on yourself when it closed, switch it on again next time" Style="{StaticResource Switch}" Checked="Remember_Changed" Unchecked="Remember_Changed" AutomationProperties.Name="Remember if CrackShot was on everywhere"/>
+                            <TextBlock Text="If CrackShot was on everywhere when it closed, switch it on again when it starts" VerticalAlignment="Center" Margin="10,0,0,0" TextWrapping="Wrap" MaxWidth="560"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <CheckBox x:Name="TraySwitch" ToolTip="On: the close button hides CrackShot in the tray, so your games still switch it on. Off: the close button quits." Style="{StaticResource Switch}" Checked="Tray_Changed" Unchecked="Tray_Changed" AutomationProperties.Name="Close button keeps CrackShot running in the tray"/>
+                            <TextBlock Text="The close button keeps CrackShot running in the tray" VerticalAlignment="Center" Margin="10,0,0,0" TextWrapping="Wrap" MaxWidth="560"/>
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,12,0,0" FontSize="12"
+                                   Text="Your settings are saved as you change them, in %AppData%\CrackShot\settings.json."/>
+                    </StackPanel>
+                </Border>
+
+                <!-- ======== Honest limits ======== -->
+                <Border Style="{StaticResource Card}" local:Help.Topic="how" Margin="0,14,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Good to know" FontSize="15" FontWeight="SemiBold"/>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,6,0,0" TextWrapping="Wrap" Text="• CrackShot never blocks your mouse. Straight after each real movement it adds a small move of its own, so the game sees the two together. Games that read the mouse directly (most shooters) see the slower, smoother movement too."/>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0" TextWrapping="Wrap" Text="• On the Windows desktop, it's most exact with &quot;Enhance pointer precision&quot; switched off (Mouse settings → Additional mouse settings → Pointer Options). Games that read the mouse directly aren't affected by that setting."/>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0" TextWrapping="Wrap" Text="• Some online games with anti-cheat may not like programs that move the mouse. Please check a game's rules first, and use it in single-player games if you're unsure."/>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0" TextWrapping="Wrap" Text="• If a game runs as administrator, CrackShot needs to run as administrator too. It warns you when it sees this."/>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0" TextWrapping="Wrap" Text="• Pen tablets, touch screens, remote desktop and controllers aren't changed: only an ordinary mouse or touchpad."/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- ======== Footer ======== -->
+        <Border Grid.Row="2" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0" Padding="18,8">
+            <DockPanel>
+                <Image x:Name="AbleWareLogo" Height="26" VerticalAlignment="Center" Margin="0,0,12,0" ToolTip="Able-Ware: free accessibility apps"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="HelpButton" Style="{StaticResource GhostButton}" Click="Help_Click" Margin="0,0,6,0" ToolTip="How to use CrackShot (F1 opens help about whatever you're on)">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE897;" FontFamily="{StaticResource Icons}" Margin="0,0,6,0" VerticalAlignment="Center"/><TextBlock Text="Help"/></StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource GhostButton}" Content="able-ware.com" Click="Website_Click" ToolTip="Opens able-ware.com: more free accessibility apps" Margin="0,0,6,0"/>
+                    <Button Style="{StaticResource GhostButton}" Content="Licence" Click="Licence_Click" ToolTip="CrackShot's licence: free software under the GNU GPL" Margin="0,0,6,0"/>
+                    <Button Style="{StaticResource GhostButton}" Content="Say thanks" Click="Donate_Click" Margin="0,0,6,0" ToolTip="Optional tip jar (Ko-fi). CrackShot is free either way."/>
+                    <Button Style="{StaticResource GhostButton}" Content="Quit" Click="Quit_Click" ToolTip="Close CrackShot completely."/>
+                </StackPanel>
+                <TextBlock Style="{StaticResource Muted}" VerticalAlignment="Center" FontSize="12" TextTrimming="CharacterEllipsis"
+                           Text="An Able-Ware app by Sara Drew · Free and open source (GPL-3.0)"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
