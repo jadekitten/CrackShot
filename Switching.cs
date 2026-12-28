@@ -77,7 +77,7 @@ namespace CrackShot
             string name = Front.Name;
             if (ManualOn) return "On everywhere: precise aim and smoothing work in every app.";
             if (On) return $"On by itself, because {name} is in front.";
-            if (AutoWants && PausedHere) return $"Paused for {name}. Press {hotkey} or the switch to turn CrackShot back on.";
+            if (AutoWants && PausedHere) return $"Paused for {name}. {(hotkey == null ? "Use" : $"Press {hotkey} or")} the switch to turn CrackShot back on.";
             if (PausedPid != 0) return $"Off: the mouse works as normal. (Still paused for {PausedName} until it closes or you switch CrackShot on there.)";
             return AutoEnabled ? "Off: the mouse works as normal. CrackShot switches on by itself when one of your games is in front."
                                : "Off: the mouse works as normal.";

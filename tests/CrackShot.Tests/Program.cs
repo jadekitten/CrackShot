@@ -230,6 +230,7 @@ static class Program
         Check(s.On && s.Describe("Ctrl+Alt+C").Contains("doom", StringComparison.OrdinalIgnoreCase), "your game in front: on by itself: " + s.Describe("Ctrl+Alt+C"));
         s.Toggle();
         Check(!s.On && s.Describe("Ctrl+Alt+C").Contains("Ctrl+Alt+C"), "the hotkey pauses it for that game: " + s.Describe("Ctrl+Alt+C"));
+        Check(s.Describe(null).Contains(". Use the switch to turn CrackShot back on."), "with no hotkey, it only mentions the switch: " + s.Describe(null));
         Check(AppMatch.Matches(new PreferredApp { ExeName = "Doom.exe" }, @"D:\Steam\DOOM.exe"), "games match by file name, any folder, any case");
     }
 

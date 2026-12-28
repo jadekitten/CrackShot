@@ -38,7 +38,7 @@ Every setting is saved as soon as you change it.
 There are four ways to switch CrackShot on or off:
 
 - The big switch at the top of the window.
-- The hotkey, Ctrl+Alt+C unless you change it. It works from inside games.
+- The hotkey, Ctrl+Alt+C unless you change or remove it. It works from inside games.
 - The tray icon by the clock: right-click it and choose CrackShot on.
 - Your games: CrackShot switches on by itself while one of them is in front.
 
@@ -108,7 +108,7 @@ Games are matched by their program file name (for example doom.exe), wherever th
 
 **On/off hotkey**
 
-Click it, then press the keys you want, for example Ctrl+Alt+C or F8. Esc cancels. A key on its own (like F8) only works if it's one games rarely use: an F key, Pause, Insert or Scroll Lock. If another program already uses the keys, CrackShot says so.
+Click it, then press the keys you want, for example Ctrl+Alt+C or F8. Press Backspace or Delete instead for no hotkey at all: the switch at the top still works. Esc cancels. A key on its own (like F8) only works if it's one games rarely use: an F key, Pause, Insert or Scroll Lock. If another program already uses the keys, CrackShot says so.
 
 **Sounds**
 

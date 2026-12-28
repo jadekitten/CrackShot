@@ -184,7 +184,7 @@
                             <TextBlock Text="On/off hotkey" VerticalAlignment="Center" Style="{StaticResource Muted}" Width="110"/>
                             <Button x:Name="HotkeyButton" Style="{StaticResource BtnBase}" Click="Hotkey_Click" MinWidth="150"
                                     AutomationProperties.Name="On and off hotkey"
-                                    ToolTip="Click, then press the keys you want (for example Ctrl+Alt+C, or F8). Esc cancels."/>
+                                    ToolTip="Click, then press the keys you want (for example Ctrl+Alt+C, or F8). Backspace removes the hotkey, Esc cancels."/>
                             <TextBlock x:Name="HotkeyNote" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="12,0,0,0" MaxWidth="330" TextWrapping="Wrap"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,12,0,0">

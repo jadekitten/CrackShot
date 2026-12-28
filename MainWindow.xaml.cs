@@ -169,6 +169,8 @@ namespace CrackShot
         // ---------------- On / off ----------------
 
         string HotkeyText => KeyNames.Combo(S.HotkeyVk, S.HotkeyMods);
+        /// <summary>The hotkey for a sentence that says to press it, or null if there is none.</summary>
+        string HotkeyOrNull => S.HotkeyVk == 0 ? null : HotkeyText;
 
         /// <summary>The aim button's name for use in a sentence: "the right mouse button", "Left Shift".</summary>
         static string TriggerName => S.TriggerId switch
@@ -205,12 +207,12 @@ namespace CrackShot
             string what = !on ? "The mouse works as normal. "
                         : $"Hold {TriggerName} to aim precisely{(S.SmoothMs > 0 ? ", with smoothing" : "")}. ";
             if (on && !S.HoldToAim) what = $"Tap {TriggerName} to switch precise aim on and off{(S.SmoothMs > 0 ? ", with smoothing" : "")}. ";
-            BigHint.Text = what + $"Click here, or press {HotkeyText} in any app, to switch {(on ? "off" : "on")}.";
+            BigHint.Text = what + $"Click here{(S.HotkeyVk == 0 ? "" : $", or press {HotkeyText} in any app,")} to switch {(on ? "off" : "on")}.";
             AutomationProperties.SetHelpText(BigSwitch, BigHint.Text);
 
             string status = _reader == null && !App.TestMode
                 ? "CrackShot can't read the mouse: " + (_readerError ?? "the raw input reader isn't running.") + " Please try restarting CrackShot."
-                : _logic.Describe(HotkeyText);
+                : _logic.Describe(HotkeyOrNull);
             if (StatusText.Text != status) StatusText.Text = status;
             StatusPill.Background = (Brush)FindResource(_reader == null && !App.TestMode ? "DangerSoft" : on ? "SuccessSoft" : "Surface2");
 
@@ -420,7 +422,7 @@ namespace CrackShot
         {
             _capturingHotkey = true;
             if (_src != null) Native.UnregisterHotKey(_src.Handle, HotkeyId);
-            HotkeyNote.Text = "Press the keys you want. Esc cancels.";
+            HotkeyNote.Text = "Press the keys you want. Backspace removes the hotkey, Esc cancels.";
             ShowSettings();
         }
 
@@ -450,6 +452,11 @@ namespace CrackShot
             if (key is Key.LeftCtrl or Key.RightCtrl or Key.LeftAlt or Key.RightAlt or Key.LeftShift or Key.RightShift or Key.LWin or Key.RWin) return;
             _capturingHotkey = false;
             if (key == Key.Escape) { HotkeyNote.Text = ""; RegisterHotkey(); ShowSettings(); return; }
+            if (key is Key.Back or Key.Delete && Keyboard.Modifiers == ModifierKeys.None)
+            {
+                S.HotkeyVk = 0; S.HotkeyMods = 0;
+                Save(); RegisterHotkey(); ShowSettings(); Update(); return;
+            }
             int vk = KeyInterop.VirtualKeyFromKey(key);
             int mods = 0;
             var m = Keyboard.Modifiers;
@@ -471,9 +478,9 @@ namespace CrackShot
 
         void RegisterHotkey()
         {
+            if (S.HotkeyVk == 0) { if (_src != null) Native.UnregisterHotKey(_src.Handle, HotkeyId); HotkeyNote.Text = "No hotkey. The switch at the top still works."; return; }
             if (_src == null || App.TestMode) { HotkeyNote.Text = App.TestMode && App.ScreenshotPath == null ? "(Test mode: hotkey not registered.)" : ""; return; }
             Native.UnregisterHotKey(_src.Handle, HotkeyId);
-            if (S.HotkeyVk == 0) { HotkeyNote.Text = ""; return; }
             HotkeyNote.Text = Native.RegisterHotKey(_src.Handle, HotkeyId, (uint)S.HotkeyMods | Native.MOD_NOREPEAT, (uint)S.HotkeyVk)
                 ? "Works from inside your games."
                 : "Another program already uses this shortcut. Please pick another.";
